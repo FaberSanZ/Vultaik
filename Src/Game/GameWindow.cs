@@ -41,7 +41,19 @@ public sealed class GameWindow : IDisposable
     private static GameWindow? _currentWindow;
     private static readonly WindowProcDelegate WindowProcCallback = WindowProc;
 
-    public void Initialize(Config? config = null)
+
+
+    public GameWindow()
+    {
+        Initialize(null);
+    }
+
+    public GameWindow(Config config)
+    {
+        Initialize(config);
+    }
+
+    internal void Initialize(Config? config = null)
     {
         if (_handle != 0) return;
 

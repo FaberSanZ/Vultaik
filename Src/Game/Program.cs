@@ -4,7 +4,12 @@ internal static class Program
 {
     public static void Main()
     {
-        Game game = new();
-        game.Run();
+        GameWindow window = new GameWindow();
+
+        while (window.IsRunning)
+        {
+            window.PumpMessages();
+            Console.WriteLine("Game is running...");
+        }
     }
 }
