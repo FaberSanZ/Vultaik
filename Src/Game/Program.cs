@@ -37,20 +37,40 @@ internal static class Program
         using ID3D11Texture2D backBuffer = swapChain.GetBuffer<ID3D11Texture2D>(0);
         using ID3D11RenderTargetView renderTargetView = device.CreateRenderTargetView(backBuffer);
 
-        uint[] pixels =
-        {
-            0xFFFF0000, 0xFF00FF00,
-            0xFF0000FF, 0xFFFFFF00
-        };
+        //uint[] pixels =
+        //{
+        //    0xFFFF0000, 0xFF00FF00,
+        //    0xFF0000FF, 0xFFFFFF00
+        //};
 
-        using ID3D11Texture2D texture = device.CreateTexture2D(pixels, Format.R8G8B8A8_UNorm, 2, 2);
+        uint textureWidth = 16;
+        uint textureHeight = 16;
+
+        uint[] pixels = new uint[textureWidth * textureHeight];
+
+        // Fill the pixel array with a gradient pattern
+        for (uint x  = 0; x < textureWidth;  x++)
+        {
+            for (uint y = 0; y < textureHeight; y++)
+            {
+                uint red = (x * 255) / (textureWidth - 1);
+                uint green = (y * 255) / (textureHeight - 1);
+                uint blue = 128;
+                uint alpha = 255;
+                pixels[y * textureWidth + x] = (alpha << 24) | (red << 16) | (green << 8) | blue;
+            }   
+        }
+
+        using ID3D11Texture2D texture = device.CreateTexture2D(pixels, Format.R8G8B8A8_UNorm, textureWidth, textureHeight);
         using ID3D11ShaderResourceView textureView = device.CreateShaderResourceView(texture);
+        using ID3D11SamplerState sampler = device.CreateSamplerState(SamplerDescription.PointClamp);
 
 
         string shaderSource =
 
             """
             Texture2D<float4> SpriteTexture  : register(t0);
+            SamplerState PointSampler : register(s0);
 
             struct VSOutput
             {
@@ -75,8 +95,7 @@ internal static class Program
 
             float4 PS(VSOutput input) : SV_Target
             {
-                int2 pixel = min(int2(input.UV * 2.0), int2(1, 1));
-                return SpriteTexture.Load(int3(pixel, 0));
+                return SpriteTexture.Sample(PointSampler, input.UV);
             }
 
 
@@ -98,11 +117,9 @@ internal static class Program
             cmd.VSSetShader(vertexShader);
             cmd.PSSetShader(pixelShader);
             cmd.PSSetShaderResource(0, textureView);
+            cmd.PSSetSampler(0, sampler);
             cmd.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
             cmd.Draw(4, 0);
-
-
-
 
             swapChain.Present(1, PresentFlags.None);
         }
