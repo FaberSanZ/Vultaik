@@ -37,9 +37,21 @@ internal static class Program
         using ID3D11Texture2D backBuffer = swapChain.GetBuffer<ID3D11Texture2D>(0);
         using ID3D11RenderTargetView renderTargetView = device.CreateRenderTargetView(backBuffer);
 
+        uint[] pixels =
+        {
+            0xFFFF0000, 0xFF00FF00,
+            0xFF0000FF, 0xFFFFFF00
+        };
+
+        using ID3D11Texture2D texture = device.CreateTexture2D(pixels, Format.R8G8B8A8_UNorm, 2, 2);
+        using ID3D11ShaderResourceView textureView = device.CreateShaderResourceView(texture);
+
+
         string shaderSource =
 
             """
+            Texture2D<float4> SpriteTexture  : register(t0);
+
             struct VSOutput
             {
                 float4 Position : SV_Position;
@@ -63,7 +75,8 @@ internal static class Program
 
             float4 PS(VSOutput input) : SV_Target
             {
-                return float4(input.UV, 0.0, 1.0);
+                int2 pixel = min(int2(input.UV * 2.0), int2(1, 1));
+                return SpriteTexture.Load(int3(pixel, 0));
             }
 
 
@@ -81,9 +94,10 @@ internal static class Program
             cmd.ClearRenderTargetView(renderTargetView, new Color4(0.2f, 0.4f, 0.6f, 1.0f));
             cmd.RSSetViewport(new Viewport(window.ClientWidth, window.ClientHeight));
 
-            // draw triangle
+            // draw texture cuad 
             cmd.VSSetShader(vertexShader);
             cmd.PSSetShader(pixelShader);
+            cmd.PSSetShaderResource(0, textureView);
             cmd.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
             cmd.Draw(4, 0);
 
