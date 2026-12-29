@@ -40,18 +40,30 @@ internal static class Program
         string shaderSource =
 
             """
-            float4 VS(uint id : SV_VertexID) : SV_Position
+            struct VSOutput
             {
+                float4 Position : SV_Position;
+                float2 UV : TEXCOORD0;
+            };
+
+            VSOutput VS(uint id : SV_VertexID)
+            {
+                VSOutput output;
+
                 float2 position = float2(id & 1, id >> 1);
+                output.UV = position;
+
                 position -= 0.5;
                 position.y = -position.y;
 
-                return float4(position, 0.0, 1.0);
+                output.Position = float4(position, 0.0, 1.0);
+
+                return output;
             }
 
-            float4 PS() : SV_Target
+            float4 PS(VSOutput input) : SV_Target
             {
-                return float4(0.25, 0.95, 0.25, 1.0);
+                return float4(input.UV, 0.0, 1.0);
             }
 
 
