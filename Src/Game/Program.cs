@@ -42,14 +42,11 @@ internal static class Program
             """
             float4 VS(uint id : SV_VertexID) : SV_Position
             {
-                float2 positions[3] = 
-                {
-                    float2(0.0, 0.6),
-                    float2(0.5, -0.5),
-                    float2(-0.5, -0.5)
-                };
+                float2 position = float2(id & 1, id >> 1);
+                position -= 0.5;
+                position.y = -position.y;
 
-                return float4(positions[id], 0.0, 1.0);
+                return float4(position, 0.0, 1.0);
             }
 
             float4 PS() : SV_Target
@@ -75,8 +72,8 @@ internal static class Program
             // draw triangle
             cmd.VSSetShader(vertexShader);
             cmd.PSSetShader(pixelShader);
-            cmd.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
-            cmd.Draw(3, 0);
+            cmd.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
+            cmd.Draw(4, 0);
 
 
 
