@@ -14,6 +14,13 @@ using static Vortice.DXGI.DXGI;
 
 internal static class Program
 {
+    private struct SpriteConstants
+    {
+        public Matrix4x4 WorldViewProjection;
+        public Vector4 UVRect;
+    }
+
+
     public static void Main()
     {
         GameWindow window = new GameWindow();
@@ -74,8 +81,13 @@ internal static class Program
         Matrix4x4 wvp = word * view * projection;
 
 
-        using ID3D11Buffer constantBuffer = device.CreateBuffer(new[] { wvp }, BindFlags.ConstantBuffer);
+        SpriteConstants constants = new()
+        {
+            WorldViewProjection = wvp,
+            UVRect = new Vector4(0.75f, 0, 0.25f, 0.25f)
+        };
 
+        using ID3D11Buffer constantBuffer = device.CreateBuffer(new[] { constants }, BindFlags.ConstantBuffer);
         string shaderSource =
 
             """
@@ -85,6 +97,7 @@ internal static class Program
             cbuffer Transform : register(b0)
             {
                 row_major float4x4 WorldViewProjection;
+                float4 UVRect;
             };
 
             struct VSOutput
@@ -98,7 +111,7 @@ internal static class Program
                 VSOutput output;
 
                 float2 position = float2(id & 1, id >> 1);
-                output.UV = (position + float2(3, 3)) / 4.0;
+                output.UV = position * UVRect.zw + UVRect.xy;
 
                 position -= 0.5;
                 position.y = -position.y;
@@ -131,7 +144,14 @@ internal static class Program
             word = Matrix4x4.CreateScale(128, 128, 1) * Matrix4x4.CreateTranslation(x, 0, 0);
             wvp = word * view * projection;
 
-            cmd.UpdateSubresource(in wvp, constantBuffer);
+            int animationFrame = (int)(time * 7.0f) % 4;
+
+            constants.WorldViewProjection = wvp;
+
+            int direction = MathF.Cos(time * 2.0f) >= 0 ? 3 : 2;
+            constants.UVRect = new Vector4(direction * 0.25f, animationFrame * 0.25f, 0.25f, 0.25f);
+
+            cmd.UpdateSubresource(in constants, constantBuffer);
 
 
             cmd.OMSetRenderTargets(renderTargetView);
