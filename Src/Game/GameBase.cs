@@ -9,6 +9,7 @@ public abstract class GameBase : IDisposable
     private readonly RenderSystem _renderer = new();
 
     private AssetSystem _assets = null!;
+    private readonly World _world = new();
 
     private bool _started;
     private bool _disposed;
@@ -17,7 +18,7 @@ public abstract class GameBase : IDisposable
     protected GameTime Time => _gameTime;
     protected RenderSystem Renderer => _renderer;
     protected AssetSystem Assets => _assets;
-
+    protected World World => _world;
 
 
 
@@ -42,7 +43,7 @@ public abstract class GameBase : IDisposable
 
             try
             {
-                OnInitialize();
+                OnInitialize(_world);
                 _gameTime.Reset();
 
                 while (_window.IsRunning)
@@ -53,16 +54,16 @@ public abstract class GameBase : IDisposable
 
                     _gameTime.Update();
 
-                    OnUpdate(_gameTime.DeltaTime);
+                    OnUpdate(_world, _gameTime.DeltaTime);
 
                     _renderer.BeginFrame(ClearColor);
-                    OnRender();
+                    OnRender(_world);
                     _renderer.Present();
                 }
             }
             finally
             {
-                OnDestroy();
+                OnDestroy(_world);
             }
         }
         finally
@@ -71,10 +72,10 @@ public abstract class GameBase : IDisposable
         }
     }
 
-    protected virtual void OnInitialize() { }
-    protected virtual void OnUpdate(float deltaTime) { }
-    protected virtual void OnRender() { }
-    protected virtual void OnDestroy() { }
+    protected virtual void OnInitialize(World world) { }
+    protected virtual void OnUpdate(World world, float deltaTime) { }
+    protected virtual void OnRender(World world) { }
+    protected virtual void OnDestroy(World world) { }
 
     private void InitializeEngine()
     {
