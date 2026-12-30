@@ -108,6 +108,26 @@ public sealed class RenderSystem : IDisposable
         Draw(sprite.Texture.View, in world, sprite.UVRect);
     }
 
+
+    public void Draw(Tilemap tilemap, in Matrix4x4 world)
+    {
+        for (int y = 0; y < tilemap.Height; y++)
+        {
+            for (int x = 0; x < tilemap.Width; x++)
+            {
+                int tileId = tilemap.Tiles[x, y];
+                if (tileId < 0) continue;
+
+                Sprite sprite = tilemap.Tileset[tileId];
+                float size = tilemap.TileSize;
+
+                Matrix4x4 tileWorld = Matrix4x4.CreateScale(size, size, 1) * Matrix4x4.CreateTranslation((x + 0.5f) * size, -(y + 0.5f) * size, 0) * world;
+
+                Draw(in sprite, in tileWorld);
+            }
+        }
+    }
+
     public void Present() => _swapChain.Present(1, PresentFlags.None);
 
     private void CreateBackBuffer()

@@ -86,6 +86,42 @@ public sealed class Game : GameBase
         cameraComponent.Size = Window.ClientHeight;
         cameraComponent.NearPlane = 0.1f;
         cameraComponent.FarPlane = 100.0f;
+
+
+        Texture2D tileset = Assets.LoadTexture("Assets/TilesetFloor.png");
+
+        Sprite[] tiles =
+        [
+            new Sprite(tileset, 176, 192, 16, 16),
+            new Sprite(tileset, 192, 192, 16, 16),
+            new Sprite(tileset, 192, 128, 16, 16)
+        ];
+
+        Tilemap tilemap = new(24, 16, 128, tiles);
+
+        Random random = new(42);
+
+        for (int y = 0; y < tilemap.Height; y++)
+        {
+            for (int x = 0; x < tilemap.Width; x++)
+            {
+                bool p = y == 7 || y == 8;
+                tilemap.Tiles[x, y] = p ? 2 : random.Next(4) == 0 ? 1 : 0;
+            }
+        }
+
+        Entity terrain = world.CreateEntity();
+
+        world.Set<NameComponent>(terrain).Name = "Terrain";
+
+        ref TransformComponent terrainTransform = ref world.Set<TransformComponent>(terrain);
+        terrainTransform.Position = new Vector3(-1536, 1024, 1);
+        terrainTransform.Rotation = Quaternion.Identity;
+        terrainTransform.Scale = Vector3.One;
+
+        world.Set<TilemapComponent>(terrain).Tilemap = tilemap;
+
+
     }
 
     protected override void OnUpdate(World world, float deltaTime)
@@ -147,6 +183,17 @@ public sealed class Game : GameBase
 
     protected override void OnRender(World world)
     {
+        foreach (Entity entity in world.Query<TransformComponent, TilemapComponent>())
+        {
+            ref TransformComponent transform = ref world.Get<TransformComponent>(entity);
+            ref TilemapComponent tilemap = ref world.Get<TilemapComponent>(entity);
+
+            Matrix4x4 matrix = Matrix4x4.CreateScale(transform.Scale) * Matrix4x4.CreateFromQuaternion(transform.Rotation) * Matrix4x4.CreateTranslation(transform.Position);
+
+            Renderer.Draw(tilemap.Tilemap, in matrix);
+        }
+
+
         foreach (Entity entity in world.Query<TransformComponent, SpriteComponent>())
         {
             ref TransformComponent transform = ref world.Get<TransformComponent>(entity);

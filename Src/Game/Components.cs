@@ -26,3 +26,9 @@ public struct CameraComponent
     public float NearPlane;
     public float FarPlane;
 }
+
+
+public struct TilemapComponent
+{
+    public Tilemap Tilemap;
+}
