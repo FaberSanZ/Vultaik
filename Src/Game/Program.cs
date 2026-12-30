@@ -3,6 +3,7 @@ using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.Mathematics;
+using Vortice.WIC;
 using Vultaik;
 using static Vortice.Direct3D11.D3D11;
 using static Vortice.DXGI.DXGI;
@@ -37,29 +38,27 @@ internal static class Program
         using ID3D11Texture2D backBuffer = swapChain.GetBuffer<ID3D11Texture2D>(0);
         using ID3D11RenderTargetView renderTargetView = device.CreateRenderTargetView(backBuffer);
 
-        //uint[] pixels =
-        //{
-        //    0xFFFF0000, 0xFF00FF00,
-        //    0xFF0000FF, 0xFFFFFF00
-        //};
 
-        uint textureWidth = 16;
-        uint textureHeight = 16;
+
+        string path = "Assets/Reptile.png";
+
+        using IWICImagingFactory2 wicFactory = new();
+        using IWICBitmapDecoder decoder = wicFactory.CreateDecoderFromFileName(path);
+        using IWICBitmapFrameDecode frame = decoder.GetFrame(0);
+        using IWICFormatConverter converter = wicFactory.CreateFormatConverter();
+
+        converter.Initialize(frame, Vortice.WIC.PixelFormat.Format32bppRGBA).CheckError();
+
+
+        uint textureWidth = (uint)frame.Size.Width;
+        uint textureHeight = (uint)frame.Size.Height;
+
+
+
 
         uint[] pixels = new uint[textureWidth * textureHeight];
+        converter.CopyPixels(textureWidth * 4, pixels);
 
-        // Fill the pixel array with a gradient pattern
-        for (uint x  = 0; x < textureWidth;  x++)
-        {
-            for (uint y = 0; y < textureHeight; y++)
-            {
-                uint red = (x * 255) / (textureWidth - 1);
-                uint green = (y * 255) / (textureHeight - 1);
-                uint blue = 128;
-                uint alpha = 255;
-                pixels[y * textureWidth + x] = (alpha << 24) | (red << 16) | (green << 8) | blue;
-            }   
-        }
 
         using ID3D11Texture2D texture = device.CreateTexture2D(pixels, Format.R8G8B8A8_UNorm, textureWidth, textureHeight);
         using ID3D11ShaderResourceView textureView = device.CreateShaderResourceView(texture);
