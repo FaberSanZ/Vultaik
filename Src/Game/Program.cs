@@ -49,11 +49,8 @@ internal static class Program
 
         converter.Initialize(frame, Vortice.WIC.PixelFormat.Format32bppRGBA).CheckError();
 
-
         uint textureWidth = (uint)frame.Size.Width;
         uint textureHeight = (uint)frame.Size.Height;
-
-
 
 
         uint[] pixels = new uint[textureWidth * textureHeight];
@@ -82,7 +79,7 @@ internal static class Program
                 VSOutput output;
 
                 float2 position = float2(id & 1, id >> 1);
-                output.UV = position;
+                output.UV = (position + float2(1, 2)) / 4.0;
 
                 position -= 0.5;
                 position.y = -position.y;
