@@ -18,3 +18,11 @@ public struct SpriteComponent
 {
     public Sprite Sprite;
 }
+
+
+public struct CameraComponent
+{
+    public float Size;
+    public float NearPlane;
+    public float FarPlane;
+}

@@ -1,4 +1,5 @@
-﻿using Vortice.Mathematics;
+﻿using System.Numerics;
+using Vortice.Mathematics;
 
 namespace Vultaik;
 
@@ -7,9 +8,9 @@ public abstract class GameBase : IDisposable
     private GameWindow _window = null!;
     private readonly GameTime _gameTime = new();
     private readonly RenderSystem _renderer = new();
-
     private AssetSystem _assets = null!;
     private readonly World _world = new();
+    private readonly CameraSystem _camera = new();
 
     private bool _started;
     private bool _disposed;
@@ -55,6 +56,12 @@ public abstract class GameBase : IDisposable
                     _gameTime.Update();
 
                     OnUpdate(_world, _gameTime.DeltaTime);
+
+
+                    float aspectRatio = _renderer.Width / (float)_renderer.Height;
+
+                    if (_camera.TryGetMatrices(_world, aspectRatio, out Matrix4x4 view, out Matrix4x4 projection))
+                        _renderer.SetCamera(view, projection);
 
                     _renderer.BeginFrame(ClearColor);
                     OnRender(_world);

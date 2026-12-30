@@ -70,6 +70,22 @@ public sealed class Game : GameBase
         enemyTransform.Scale = new Vector3(128, 128, 1);
 
         world.Set<SpriteComponent>(enemy).Sprite = new Sprite(_reptile, 1, 0, 16, 16);
+
+
+
+        Entity camera = world.CreateEntity();
+
+        world.Set<NameComponent>(camera).Name = "Camera";
+
+        ref TransformComponent cameraTransform = ref world.Set<TransformComponent>(camera);
+        cameraTransform.Position = new Vector3(0, 0, -10);
+        cameraTransform.Rotation = Quaternion.Identity;
+        cameraTransform.Scale = Vector3.One;
+
+        ref CameraComponent cameraComponent = ref world.Set<CameraComponent>(camera);
+        cameraComponent.Size = Window.ClientHeight;
+        cameraComponent.NearPlane = 0.1f;
+        cameraComponent.FarPlane = 100.0f;
     }
 
     protected override void OnUpdate(World world, float deltaTime)
@@ -112,6 +128,17 @@ public sealed class Game : GameBase
 
                 int animationFrame = (int)(_animationTime * 7.0f) % 4;
                 world.Get<SpriteComponent>(entity).Sprite = new Sprite(_reptile, _direction * 16, animationFrame * 16, 16, 16);
+
+
+                foreach (Entity camera in world.Query<TransformComponent, CameraComponent>())
+                {
+                    ref TransformComponent cameraTransform = ref world.Get<TransformComponent>(camera);
+
+                    cameraTransform.Position.X = transform.Position.X;
+                    cameraTransform.Position.Y = transform.Position.Y;
+
+                    break;
+                }
             }
         }
 
