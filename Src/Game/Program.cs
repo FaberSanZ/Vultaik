@@ -7,6 +7,7 @@ using Vortice.WIC;
 using Vultaik;
 using static Vortice.Direct3D11.D3D11;
 using static Vortice.DXGI.DXGI;
+using System.Numerics;
 
 
 
@@ -65,11 +66,25 @@ internal static class Program
         using ID3D11BlendState blendState = device.CreateBlendState(BlendDescription.NonPremultiplied);
 
 
+
+        Matrix4x4 word = Matrix4x4.CreateScale(128, 128, 1);
+        Matrix4x4 view = Matrix4x4.CreateTranslation(0, 0, 10);
+        Matrix4x4 projection = Matrix4x4.CreateOrthographicLeftHanded(window.ClientWidth, window.ClientHeight, 0.1f, 100.0f);
+        Matrix4x4 wvp = word * view * projection;
+
+
+        using ID3D11Buffer constantBuffer = device.CreateBuffer(new[] { wvp }, BindFlags.ConstantBuffer);
+
         string shaderSource =
 
             """
-            Texture2D<float4> SpriteTexture  : register(t0);
+            Texture2D<float4> SpriteTexture : register(t0);
             SamplerState PointSampler : register(s0);
+
+            cbuffer Transform : register(b0)
+            {
+                row_major float4x4 WorldViewProjection;
+            };
 
             struct VSOutput
             {
@@ -87,7 +102,7 @@ internal static class Program
                 position -= 0.5;
                 position.y = -position.y;
 
-                output.Position = float4(position, 0.0, 1.0);
+                output.Position = mul(float4(position, 0.0, 1.0), WorldViewProjection);
 
                 return output;
             }
@@ -121,6 +136,9 @@ internal static class Program
             cmd.PSSetShaderResource(0, textureView);
             cmd.PSSetSampler(0, sampler);
             cmd.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
+
+            // set camera transform
+            cmd.VSSetConstantBuffer(0, constantBuffer);
             cmd.Draw(4, 0);
 
             swapChain.Present(1, PresentFlags.None);
