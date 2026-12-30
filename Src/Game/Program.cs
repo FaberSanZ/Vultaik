@@ -133,29 +133,57 @@ internal static class Program
         using ID3D11PixelShader pixelShader = device.CreatePixelShader(Compiler.Compile(shaderSource, "PS", "Triangle", "ps_5_0").Span);
 
         Stopwatch clock = Stopwatch.StartNew();
+
+        Vector2 playerPosition = Vector2.Zero;
+        float playerSpeed = 200.0f;
+        float animationTime = 0.0f;
+        double previousTime = 0.0;
+        int direction = 0;
+
+
         while (window.IsRunning)
         {
             window.PumpMessages();
 
+            double time = clock.Elapsed.TotalSeconds;
+            float deltaTime = (float)Math.Min(time - previousTime, 0.1);
+            previousTime = time;
 
-            float time = (float)clock.Elapsed.TotalSeconds;
-            float x = MathF.Round(MathF.Sin(time * 2.0f) * 200.0f);
+            Vector2 movement = Vector2.Zero;
 
-            word = Matrix4x4.CreateScale(128, 128, 1) * Matrix4x4.CreateTranslation(x, 0, 0);
+            if (GameInput.IsKeyDown(KeyCode.W)) movement.Y += 1;
+            if (GameInput.IsKeyDown(KeyCode.S)) movement.Y -= 1;
+            if (GameInput.IsKeyDown(KeyCode.A)) movement.X -= 1;
+            if (GameInput.IsKeyDown(KeyCode.D)) movement.X += 1;
+
+            if (movement != Vector2.Zero)
+            {
+                movement = Vector2.Normalize(movement);
+                playerPosition += movement * playerSpeed * deltaTime;
+
+                if (movement.X != 0) direction = movement.X > 0 ? 3 : 2;
+                else direction = movement.Y > 0 ? 1 : 0;
+
+                animationTime += deltaTime;
+            }
+            else
+            {
+                animationTime = 0.0f;
+            }
+
+            word = Matrix4x4.CreateScale(128, 128, 1) * Matrix4x4.CreateTranslation(MathF.Round(playerPosition.X), MathF.Round(playerPosition.Y), 0);
             wvp = word * view * projection;
 
-            int animationFrame = (int)(time * 7.0f) % 4;
+            int animationFrame = (int)(animationTime * 7.0f) % 4;
 
             constants.WorldViewProjection = wvp;
-
-            int direction = MathF.Cos(time * 2.0f) >= 0 ? 3 : 2;
             constants.UVRect = new Vector4(direction * 0.25f, animationFrame * 0.25f, 0.25f, 0.25f);
 
             cmd.UpdateSubresource(in constants, constantBuffer);
 
 
             cmd.OMSetRenderTargets(renderTargetView);
-            cmd.ClearRenderTargetView(renderTargetView, new Color4(0.2f, 0.4f, 0.6f, 1.0f));
+            cmd.ClearRenderTargetView(renderTargetView, new Color4(0.2f, 0.6f, 0.4f, 1.0f));
             cmd.OMSetRenderTargets(renderTargetView);
             cmd.OMSetBlendState(blendState);
 
