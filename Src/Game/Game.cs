@@ -8,8 +8,7 @@ namespace Vultaik;
 
 public sealed class Game : GameBase
 {
-    private ID3D11Texture2D _texture = null!;
-    private ID3D11ShaderResourceView _textureView = null!;
+    private Texture2D _reptile = null!;
 
     private Vector2 _playerPosition = Vector2.Zero;
     private float _playerSpeed = 200.0f;
@@ -37,8 +36,7 @@ public sealed class Game : GameBase
         uint[] pixels = new uint[textureWidth * textureHeight];
         converter.CopyPixels(textureWidth * 4, pixels);
 
-        _texture = Renderer.Device.CreateTexture2D(pixels, Format.R8G8B8A8_UNorm, textureWidth, textureHeight);
-        _textureView = Renderer.Device.CreateShaderResourceView(_texture);
+        _reptile = Assets.LoadTexture("Assets/Reptile.png");
 
         // Camera
         Matrix4x4 view = Matrix4x4.CreateTranslation(0, 0, 10);
@@ -77,14 +75,13 @@ public sealed class Game : GameBase
         Matrix4x4 world = Matrix4x4.CreateScale(128, 128, 1) * Matrix4x4.CreateTranslation(MathF.Round(_playerPosition.X), MathF.Round(_playerPosition.Y), 0);
 
         int animationFrame = (int)(_animationTime * 7.0f) % 4;
-        Vector4 uvRect = new Vector4(_direction * 0.25f, animationFrame * 0.25f, 0.25f, 0.25f);
+        Sprite sprite = new(_reptile, _direction * 16, animationFrame * 16, 16, 16);
 
-        Renderer.Draw(_textureView, in world, uvRect);
+        Renderer.Draw(in sprite, in world);
     }
 
     protected override void OnDestroy()
     {
-        _textureView?.Dispose();
-        _texture?.Dispose();
+
     }
 }

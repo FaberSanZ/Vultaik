@@ -8,12 +8,18 @@ public abstract class GameBase : IDisposable
     private readonly GameTime _gameTime = new();
     private readonly RenderSystem _renderer = new();
 
+    private AssetSystem _assets = null!;
+
     private bool _started;
     private bool _disposed;
 
     protected GameWindow Window => _window;
     protected GameTime Time => _gameTime;
     protected RenderSystem Renderer => _renderer;
+    protected AssetSystem Assets => _assets;
+
+
+
 
     protected virtual string Title => "Vultaik Lite";
     protected virtual uint Width => 1280;
@@ -25,7 +31,8 @@ public abstract class GameBase : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (_started) throw new InvalidOperationException("GameBase.Run() can only be called once.");
+        if (_started) 
+            throw new InvalidOperationException("GameBase.Run() can only be called once.");
 
         _started = true;
 
@@ -80,6 +87,10 @@ public abstract class GameBase : IDisposable
         });
 
         _renderer.Initialize(_window.Handle, _window.ClientWidth, _window.ClientHeight);
+
+
+        _renderer.Initialize(_window.Handle, _window.ClientWidth, _window.ClientHeight);
+        _assets = new AssetSystem(_renderer.Device);
     }
 
     public void Dispose()
@@ -87,7 +98,13 @@ public abstract class GameBase : IDisposable
         if (_disposed) return;
         _disposed = true;
 
+
+
+
+        _assets?.Dispose();
         _renderer.Dispose();
         _window?.Dispose();
+
+
     }
 }

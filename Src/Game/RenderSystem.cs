@@ -102,6 +102,12 @@ public sealed class RenderSystem : IDisposable
         _deviceContext.Draw(4, 0);
     }
 
+
+    public void Draw(in Sprite sprite, in Matrix4x4 world)
+    {
+        Draw(sprite.Texture.View, in world, sprite.UVRect);
+    }
+
     public void Present() => _swapChain.Present(1, PresentFlags.None);
 
     private void CreateBackBuffer()
