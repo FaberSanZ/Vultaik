@@ -1,4 +1,6 @@
-﻿using Vortice.D3DCompiler;
+﻿using System.Diagnostics;
+using System.Numerics;
+using Vortice.D3DCompiler;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
@@ -7,7 +9,6 @@ using Vortice.WIC;
 using Vultaik;
 using static Vortice.Direct3D11.D3D11;
 using static Vortice.DXGI.DXGI;
-using System.Numerics;
 
 
 
@@ -118,10 +119,20 @@ internal static class Program
         using ID3D11VertexShader vertexShader = device.CreateVertexShader(Compiler.Compile(shaderSource, "VS", "Triangle", "vs_5_0").Span);
         using ID3D11PixelShader pixelShader = device.CreatePixelShader(Compiler.Compile(shaderSource, "PS", "Triangle", "ps_5_0").Span);
 
-
+        Stopwatch clock = Stopwatch.StartNew();
         while (window.IsRunning)
         {
             window.PumpMessages();
+
+
+            float time = (float)clock.Elapsed.TotalSeconds;
+            float x = MathF.Round(MathF.Sin(time * 2.0f) * 200.0f);
+
+            word = Matrix4x4.CreateScale(128, 128, 1) * Matrix4x4.CreateTranslation(x, 0, 0);
+            wvp = word * view * projection;
+
+            cmd.UpdateSubresource(in wvp, constantBuffer);
+
 
             cmd.OMSetRenderTargets(renderTargetView);
             cmd.ClearRenderTargetView(renderTargetView, new Color4(0.2f, 0.4f, 0.6f, 1.0f));
