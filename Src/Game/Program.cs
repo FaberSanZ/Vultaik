@@ -61,6 +61,9 @@ internal static class Program
         using ID3D11ShaderResourceView textureView = device.CreateShaderResourceView(texture);
         using ID3D11SamplerState sampler = device.CreateSamplerState(SamplerDescription.PointClamp);
 
+        // blend state for transparency
+        using ID3D11BlendState blendState = device.CreateBlendState(BlendDescription.NonPremultiplied);
+
 
         string shaderSource =
 
@@ -79,7 +82,7 @@ internal static class Program
                 VSOutput output;
 
                 float2 position = float2(id & 1, id >> 1);
-                output.UV = (position + float2(1, 2)) / 4.0;
+                output.UV = (position + float2(3, 3)) / 4.0;
 
                 position -= 0.5;
                 position.y = -position.y;
@@ -107,6 +110,9 @@ internal static class Program
 
             cmd.OMSetRenderTargets(renderTargetView);
             cmd.ClearRenderTargetView(renderTargetView, new Color4(0.2f, 0.4f, 0.6f, 1.0f));
+            cmd.OMSetRenderTargets(renderTargetView);
+            cmd.OMSetBlendState(blendState);
+
             cmd.RSSetViewport(new Viewport(window.ClientWidth, window.ClientHeight));
 
             // draw texture cuad 
