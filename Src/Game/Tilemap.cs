@@ -17,4 +17,18 @@ public sealed class Tilemap
         Tileset = tileset;
         Tiles = new int[width, height];
     }
+
+
+    public int GetId(int x, int y)
+    {
+        if(x < 0 || x >= Width || y < 0 || y >= Height)
+            return -1;
+
+        return Tiles[x, y];
+    }
+
+
+    public Sprite GetTileSet(int x, int y) => Tileset[GetId(x, y)];
+    public Sprite GetTileSet(int id) => Tileset[id];
+    
 }

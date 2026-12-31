@@ -17,6 +17,12 @@ public sealed class RenderSystem : IDisposable
     private IDXGISwapChain1 _swapChain = null!;
     private ID3D11Texture2D _backBuffer = null!;
     private ID3D11RenderTargetView _renderTargetView = null!;
+    private ID3D11Texture2D _depthStencilBuffer = null!;
+    private ID3D11DepthStencilView _depthStencilView = null!;
+    private ID3D11DepthStencilState _depthStencilState = null!;
+
+
+
     private ID3D11VertexShader _vertexShader = null!;
     private ID3D11PixelShader _pixelShader = null!;
     private ID3D11SamplerState _sampler = null!;
@@ -67,6 +73,7 @@ public sealed class RenderSystem : IDisposable
         _swapChain = _factory.CreateSwapChainForHwnd(_device, hwnd, description);
 
         CreateBackBuffer();
+        CreateDepthResources();
         CreateShaders();
         CreateSpriteResources();
 
@@ -80,8 +87,9 @@ public sealed class RenderSystem : IDisposable
 
     public void BeginFrame(Color4 clearColor)
     {
-        _deviceContext.OMSetRenderTargets(_renderTargetView);
+        _deviceContext.OMSetRenderTargets(_renderTargetView, _depthStencilView);
         _deviceContext.ClearRenderTargetView(_renderTargetView, clearColor);
+        _deviceContext.ClearDepthStencilView(_depthStencilView, DepthStencilClearFlags.Depth, 1.0f, 0);
         _deviceContext.OMSetBlendState(_blendState);
         _deviceContext.RSSetViewport(new Viewport(Width, Height));
 
@@ -115,8 +123,10 @@ public sealed class RenderSystem : IDisposable
         {
             for (int x = 0; x < tilemap.Width; x++)
             {
-                int tileId = tilemap.Tiles[x, y];
-                if (tileId < 0) continue;
+                int tileId = tilemap.GetId(x, y);
+
+                if (tileId < 0) 
+                    continue;
 
                 Sprite sprite = tilemap.Tileset[tileId];
                 float size = tilemap.TileSize;
@@ -135,6 +145,14 @@ public sealed class RenderSystem : IDisposable
         _backBuffer = _swapChain.GetBuffer<ID3D11Texture2D>(0);
         _renderTargetView = _device.CreateRenderTargetView(_backBuffer);
     }
+
+    private void CreateDepthResources()
+    {
+        _depthStencilBuffer = _device.CreateTexture2D(Format.D32_Float, Width, Height, mipLevels: 1, bindFlags: BindFlags.DepthStencil);
+        _depthStencilView = _device.CreateDepthStencilView(_depthStencilBuffer);
+        _depthStencilState = _device.CreateDepthStencilState(new DepthStencilDescription(true, DepthWriteMask.All, ComparisonFunction.LessEqual));
+    }
+
 
     private void CreateShaders()
     {
@@ -163,6 +181,9 @@ public sealed class RenderSystem : IDisposable
         _sampler?.Dispose();
         _pixelShader?.Dispose();
         _vertexShader?.Dispose();
+        _depthStencilState?.Dispose();
+        _depthStencilView?.Dispose();
+        _depthStencilBuffer?.Dispose();
         _renderTargetView?.Dispose();
         _backBuffer?.Dispose();
         _swapChain?.Dispose();

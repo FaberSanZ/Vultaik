@@ -126,9 +126,6 @@ public sealed class Game : GameBase
 
     protected override void OnUpdate(World world, float deltaTime)
     {
-
-
-
         foreach (Entity entity in world.Query<NameComponent, SpriteComponent>())
         {
             ref NameComponent name = ref world.Get<NameComponent>(entity);
@@ -136,13 +133,19 @@ public sealed class Game : GameBase
             {
                 ref TransformComponent transform = ref world.Get<TransformComponent>(entity);
 
-
                 Vector2 movement = Vector2.Zero;
 
-                if (GameInput.IsKeyDown(KeyCode.W)) movement.Y += 1;
-                if (GameInput.IsKeyDown(KeyCode.S)) movement.Y -= 1;
-                if (GameInput.IsKeyDown(KeyCode.A)) movement.X -= 1;
-                if (GameInput.IsKeyDown(KeyCode.D)) movement.X += 1;
+                if (GameInput.IsKeyDown(KeyCode.W)) 
+                    movement.Y += 1;
+
+                if (GameInput.IsKeyDown(KeyCode.S)) 
+                    movement.Y -= 1;
+
+                if (GameInput.IsKeyDown(KeyCode.A)) 
+                    movement.X -= 1;
+
+                if (GameInput.IsKeyDown(KeyCode.D)) 
+                    movement.X += 1;
 
                 if (movement != Vector2.Zero)
                 {
