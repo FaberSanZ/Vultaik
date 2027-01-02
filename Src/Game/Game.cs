@@ -18,6 +18,8 @@ public sealed class Game : GameBase
     private float _deceleration = 4000.0f;
     private float _velocityX;
     private float _facing = 1.0f;
+    private readonly UIContext _ui = new();
+
 
     protected override string Title => "Vultaik Lite";
     protected override Color4 ClearColor => new(0.08f, 0.08f, 0.10f, 1.0f);
@@ -53,6 +55,14 @@ public sealed class Game : GameBase
         cameraComponent.Size = Window.ClientHeight;
         cameraComponent.NearPlane = 0.1f;
         cameraComponent.FarPlane = 100.0f;
+
+
+        Panel panel = new();
+        Panel child = new();
+
+        _ui.Root.AddChild(panel);
+        panel.AddChild(child);
+
     }
 
     protected override void OnUpdate(World world, float deltaTime)
