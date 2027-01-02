@@ -1,6 +1,5 @@
 Texture2D<float4> SpriteTexture : register(t0);
-SamplerState PointSampler : register(s0);
-    
+SamplerState LinearSampler : register(s0);    
             
 cbuffer Transform : register(b0)
 {
@@ -31,7 +30,7 @@ VSOutput VS(uint id : SV_VertexID)
 
 float4 PS(VSOutput input) : SV_Target
 {
-    float4 color = SpriteTexture.Sample(PointSampler, input.UV);
-    clip(color.a - 0.5);
+    float4 color = SpriteTexture.Sample(LinearSampler, input.UV);
+    clip(color.a - 0.001);
     return color;
 }

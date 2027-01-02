@@ -12,4 +12,11 @@ public readonly struct Sprite
         Texture = texture;
         UVRect = new Vector4(x / (float)texture.Width, y / (float)texture.Height, width / (float)texture.Width, height / (float)texture.Height);
     }
-}
+
+
+    public Sprite(Texture2D texture)
+    {
+        Texture = texture;
+        UVRect = new Vector4(0, 0, 1, 1);
+    }
+}   

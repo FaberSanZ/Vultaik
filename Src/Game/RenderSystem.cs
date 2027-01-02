@@ -91,6 +91,7 @@ public sealed class RenderSystem : IDisposable
         _deviceContext.ClearRenderTargetView(_renderTargetView, clearColor);
         _deviceContext.ClearDepthStencilView(_depthStencilView, DepthStencilClearFlags.Depth, 1.0f, 0);
         _deviceContext.OMSetBlendState(_blendState);
+        _deviceContext.OMSetDepthStencilState(_depthStencilState, 0);
         _deviceContext.RSSetViewport(new Viewport(Width, Height));
 
         _deviceContext.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
@@ -164,7 +165,7 @@ public sealed class RenderSystem : IDisposable
 
     private void CreateSpriteResources()
     {
-        _sampler = _device.CreateSamplerState(SamplerDescription.PointClamp);
+        _sampler = _device.CreateSamplerState(SamplerDescription.LinearClamp);
         _blendState = _device.CreateBlendState(BlendDescription.NonPremultiplied);
         _constantBuffer = _device.CreateBuffer(new[] { _spriteConstants }, BindFlags.ConstantBuffer);
     }
