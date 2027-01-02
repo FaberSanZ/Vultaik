@@ -114,9 +114,11 @@ public sealed class RenderSystem : IDisposable
 
     public void Draw(in Sprite sprite, in Matrix4x4 world)
     {
-        Draw(sprite.Texture.View, in world, sprite.UVRect);
-    }
+        Vector3 offset = new(0.5f - sprite.Pivot.X, sprite.Pivot.Y - 0.5f, 0.0f);
+        Matrix4x4 matrix = Matrix4x4.CreateTranslation(offset) * world;
 
+        Draw(sprite.Texture.View, in matrix, sprite.UVRect);
+    }
 
     public void Draw(Tilemap tilemap, in Matrix4x4 world)
     {

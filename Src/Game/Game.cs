@@ -7,12 +7,33 @@ public sealed class Game : GameBase
 {
     private float _playerSpeed = 200.0f;
 
+    private AnimationClip _run = null!;
+    private float _animationTime;
+
     protected override string Title => "Vultaik Lite";
     protected override Color4 ClearColor => new(0.08f, 0.08f, 0.10f, 1.0f);
 
+
     protected override void OnInitialize(World world)
     {
-        Texture2D texture = Assets.LoadTexture("Assets/Gecko.png");
+        Texture2D texture = Assets.LoadTexture("Assets/Gecko/Run_Forward/Grid_00.png");
+
+        Sprite[] frames = new Sprite[30];
+
+        int columns = (int)texture.Width / 256;
+        Vector2 pivot = new(0.595815f, 0.858209f);
+
+        for (int i = 0; i < frames.Length; i++)
+        {
+            int x = (i % columns) * 256;
+            int y = (i / columns) * 256;
+
+            frames[i] = new Sprite(texture, x, y, 256, 256, pivot);
+        }
+
+        _run = new AnimationClip(frames, 60.0f);
+
+
 
         Entity player = world.CreateEntity();
         world.Set<NameComponent>(player).Name = "Player";
@@ -20,9 +41,9 @@ public sealed class Game : GameBase
         ref TransformComponent transform = ref world.Set<TransformComponent>(player);
         transform.Position = Vector3.Zero;
         transform.Rotation = Quaternion.Identity;
-        transform.Scale = new Vector3(256.0f * texture.Width / texture.Height, 256.0f, 1.0f);
+        transform.Scale = new Vector3(256, 256, 1);
 
-        world.Set<SpriteComponent>(player).Sprite = new Sprite(texture);
+        world.Set<SpriteComponent>(player).Sprite = _run.Frames[0];
 
         Entity camera = world.CreateEntity();
         world.Set<NameComponent>(camera).Name = "Camera";
@@ -53,6 +74,11 @@ public sealed class Game : GameBase
             if (GameInput.IsKeyDown(KeyCode.D)) movement += 1.0f;
 
             transform.Position.X += movement * _playerSpeed * deltaTime;
+
+
+            _animationTime = (_animationTime + deltaTime) % _run.Duration;
+
+            world.Get<SpriteComponent>(entity).Sprite = _run.GetFrame(_animationTime);
         }
     }
 
