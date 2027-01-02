@@ -5,10 +5,14 @@ namespace Vultaik;
 
 public sealed class Game : GameBase
 {
-    private float _playerSpeed = 200.0f;
 
     private AnimationClip _run = null!;
     private float _animationTime;
+    private float _playerSpeed = 436.0f;
+    private float _acceleration = 3000.0f;
+    private float _deceleration = 4000.0f;
+    private float _velocityX;
+    private float _facing = 1.0f;
 
     protected override string Title => "Vultaik Lite";
     protected override Color4 ClearColor => new(0.08f, 0.08f, 0.10f, 1.0f);
@@ -73,14 +77,29 @@ public sealed class Game : GameBase
             if (GameInput.IsKeyDown(KeyCode.A)) movement -= 1.0f;
             if (GameInput.IsKeyDown(KeyCode.D)) movement += 1.0f;
 
-            transform.Position.X += movement * _playerSpeed * deltaTime;
+            float targetSpeed = movement * _playerSpeed;
+            float acceleration = movement != 0 ? _acceleration : _deceleration;
 
+            _velocityX = MoveTowards(_velocityX, targetSpeed, acceleration * deltaTime);
 
-            _animationTime = (_animationTime + deltaTime) % _run.Duration;
+            transform.Position.X += _velocityX * deltaTime;
+
+            if (_velocityX != 0)
+                _facing = MathF.Sign(_velocityX);
+
+            float animationSpeed = MathF.Abs(_velocityX) / _playerSpeed;
+
+            _animationTime = (_animationTime + deltaTime * animationSpeed) % _run.Duration;
 
             world.Get<SpriteComponent>(entity).Sprite = _run.GetFrame(_animationTime);
         }
     }
+
+    private static float MoveTowards(float current, float target, float maxDelta)
+    {
+        return current + Math.Clamp(target - current, -maxDelta, maxDelta);
+    }
+
 
     protected override void OnRender(World world)
     {
@@ -89,7 +108,12 @@ public sealed class Game : GameBase
             ref TransformComponent transform = ref world.Get<TransformComponent>(entity);
             ref SpriteComponent sprite = ref world.Get<SpriteComponent>(entity);
 
-            Matrix4x4 matrix = Matrix4x4.CreateScale(transform.Scale) * Matrix4x4.CreateFromQuaternion(transform.Rotation) * Matrix4x4.CreateTranslation(transform.Position);
+            Vector3 scale = transform.Scale;
+
+            if (world.Has<NameComponent>(entity) && world.Get<NameComponent>(entity).Name == "Player")
+                scale.X *= _facing;
+
+            Matrix4x4 matrix = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateFromQuaternion(transform.Rotation) * Matrix4x4.CreateTranslation(transform.Position);
 
             Renderer.Draw(in sprite.Sprite, in matrix);
         }

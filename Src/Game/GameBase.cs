@@ -27,7 +27,7 @@ public abstract class GameBase : IDisposable
     protected virtual uint Width => 1280;
     protected virtual uint Height => 720;
     protected virtual bool Resizable => false;
-    protected virtual Color4 ClearColor => new(0, 0, 0, 1);
+    protected virtual Color4 ClearColor => new(0.22f, 0.32f, 0.28f, 1.0f);
 
     public void Run()
     {
@@ -63,7 +63,7 @@ public abstract class GameBase : IDisposable
                     if (_camera.TryGetMatrices(_world, aspectRatio, out Matrix4x4 view, out Matrix4x4 projection))
                         _renderer.SetCamera(view, projection);
 
-                    _renderer.BeginFrame(ClearColor);
+                    _renderer.BeginFrame(new(0.42f, 0.57f, 0.70f, 1.0f));
                     OnRender(_world);
                     _renderer.Present();
                 }

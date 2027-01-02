@@ -21,7 +21,7 @@ public sealed class RenderSystem : IDisposable
     private ID3D11DepthStencilView _depthStencilView = null!;
     private ID3D11DepthStencilState _depthStencilState = null!;
 
-
+    private ID3D11RasterizerState _rasterizerState = null!;
 
     private ID3D11VertexShader _vertexShader = null!;
     private ID3D11PixelShader _pixelShader = null!;
@@ -40,6 +40,7 @@ public sealed class RenderSystem : IDisposable
 
     public ID3D11Device Device => _device;
     public ID3D11DeviceContext DeviceContext => _deviceContext;
+
 
     private struct SpriteConstants
     {
@@ -93,6 +94,7 @@ public sealed class RenderSystem : IDisposable
         _deviceContext.OMSetBlendState(_blendState);
         _deviceContext.OMSetDepthStencilState(_depthStencilState, 0);
         _deviceContext.RSSetViewport(new Viewport(Width, Height));
+        _deviceContext.RSSetState(_rasterizerState);
 
         _deviceContext.IASetPrimitiveTopology(PrimitiveTopology.TriangleStrip);
         _deviceContext.VSSetShader(_vertexShader);
@@ -169,6 +171,7 @@ public sealed class RenderSystem : IDisposable
     {
         _sampler = _device.CreateSamplerState(SamplerDescription.LinearClamp);
         _blendState = _device.CreateBlendState(BlendDescription.NonPremultiplied);
+        _rasterizerState = _device.CreateRasterizerState(RasterizerDescription.CullNone);
         _constantBuffer = _device.CreateBuffer(new[] { _spriteConstants }, BindFlags.ConstantBuffer);
     }
 
@@ -181,6 +184,7 @@ public sealed class RenderSystem : IDisposable
 
         _constantBuffer?.Dispose();
         _blendState?.Dispose();
+        _rasterizerState?.Dispose();
         _sampler?.Dispose();
         _pixelShader?.Dispose();
         _vertexShader?.Dispose();
