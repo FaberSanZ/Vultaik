@@ -1,4 +1,5 @@
-﻿using Vortice.Direct3D11;
+﻿using System.Numerics;
+using Vortice.Direct3D11;
 using Vortice.DXGI;
 using Vortice.WIC;
 
@@ -53,6 +54,28 @@ public sealed class AssetSystem : IDisposable
             throw;
         }
     }
+
+
+    public AnimationClip LoadAnimation(string filePath, int width, int height, float fps, Vector2 pivot)
+    {
+        Texture2D texture = LoadTexture(filePath);
+
+        int columns = (int)texture.Width / width;
+        int rows = (int)texture.Height / height;
+
+        Sprite[] frames = new Sprite[columns * rows];
+
+        for (int i = 0; i < frames.Length; i++)
+        {
+            int x = (i % columns) * width;
+            int y = (i / columns) * height;
+
+            frames[i] = new Sprite(texture, x, y, width, height, pivot);
+        }
+
+        return new AnimationClip(frames, fps);
+    }
+
 
     public void Dispose()
     {
