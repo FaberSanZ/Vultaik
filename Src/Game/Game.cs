@@ -70,6 +70,23 @@ public sealed class Game : GameBase
 
 
 
+        Panel header = new()
+        {
+            Position = new Vector2(20, 20),
+            Size = new Vector2(160, 50),
+            BackgroundColor = new Vector4(0.15f, 0.23f, 0.31f, 1.0f)
+        };
+
+        Panel content = new()
+        {
+            Position = new Vector2(20, 90),
+            Size = new Vector2(70, 70),
+            BackgroundColor = new Vector4(0.94f, 0.71f, 0.36f, 1.0f)
+        };
+
+        _panel.AddChild(header);
+        _panel.AddChild(content);
+
         _ui.Root.AddChild(_panel);
     }
 
