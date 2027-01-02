@@ -19,6 +19,9 @@ public sealed class Game : GameBase
     private float _velocityX;
     private float _facing = 1.0f;
     private readonly UIContext _ui = new();
+    private UIRenderer _uiRenderer = null!;
+    private Vector2 _rectanglePosition = new(100, 100);
+    private Vector2 _rectangleSize = new(200, 200);
 
 
     protected override string Title => "Vultaik Lite";
@@ -57,11 +60,7 @@ public sealed class Game : GameBase
         cameraComponent.FarPlane = 100.0f;
 
 
-        Panel panel = new();
-        Panel child = new();
-
-        _ui.Root.AddChild(panel);
-        panel.AddChild(child);
+        _uiRenderer = new UIRenderer(Renderer.Device, Renderer.DeviceContext);
 
     }
 
@@ -103,6 +102,15 @@ public sealed class Game : GameBase
 
             world.Get<SpriteComponent>(entity).Sprite = _currentAnimation.GetFrame(_animationTime);
         }
+
+
+        float speed = 300.0f * deltaTime;
+
+        if (GameInput.IsKeyDown(KeyCode.Left)) _rectanglePosition.X -= speed;
+        if (GameInput.IsKeyDown(KeyCode.Right)) _rectanglePosition.X += speed;
+        if (GameInput.IsKeyDown(KeyCode.Up)) _rectanglePosition.Y -= speed;
+        if (GameInput.IsKeyDown(KeyCode.Down)) _rectanglePosition.Y += speed;
+
     }
 
     private static float MoveTowards(float current, float target, float maxDelta)
@@ -127,9 +135,13 @@ public sealed class Game : GameBase
 
             Renderer.Draw(in sprite.Sprite, in matrix);
         }
+
+        _uiRenderer.Begin(new Vector2(Renderer.Width, Renderer.Height));
+        _uiRenderer.DrawRectangle(_rectanglePosition, _rectangleSize, new Vector4(0.2f, 0.7f, 0.5f, 1.0f));
     }
 
     protected override void OnDestroy(World world)
     {
+        _uiRenderer?.Dispose();
     }
 }
