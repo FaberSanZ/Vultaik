@@ -20,9 +20,8 @@ public sealed class Game : GameBase
     private float _facing = 1.0f;
     private readonly UIContext _ui = new();
     private UIRenderer _uiRenderer = null!;
-    private Vector2 _rectanglePosition = new(100, 100);
-    private Vector2 _rectangleSize = new(200, 200);
 
+    private Panel _panel = null!;
 
     protected override string Title => "Vultaik Lite";
     protected override Color4 ClearColor => new(0.08f, 0.08f, 0.10f, 1.0f);
@@ -62,6 +61,16 @@ public sealed class Game : GameBase
 
         _uiRenderer = new UIRenderer(Renderer.Device, Renderer.DeviceContext);
 
+        _panel = new Panel()
+        {
+            Size = new Vector2(200, 200),
+            BackgroundColor = new Vector4(0.2f, 0.7f, 0.5f, 1.0f),
+            Position = new Vector2(50, 50)
+        };
+
+
+
+        _ui.Root.AddChild(_panel);
     }
 
     protected override void OnUpdate(World world, float deltaTime)
@@ -105,11 +114,14 @@ public sealed class Game : GameBase
 
 
         float speed = 300.0f * deltaTime;
+        Vector2 movementUI = Vector2.Zero;
 
-        if (GameInput.IsKeyDown(KeyCode.Left)) _rectanglePosition.X -= speed;
-        if (GameInput.IsKeyDown(KeyCode.Right)) _rectanglePosition.X += speed;
-        if (GameInput.IsKeyDown(KeyCode.Up)) _rectanglePosition.Y -= speed;
-        if (GameInput.IsKeyDown(KeyCode.Down)) _rectanglePosition.Y += speed;
+        if (GameInput.IsKeyDown(KeyCode.Left)) movementUI.X -= 1;
+        if (GameInput.IsKeyDown(KeyCode.Right)) movementUI.X += 1;
+        if (GameInput.IsKeyDown(KeyCode.Up)) movementUI.Y -= 1;
+        if (GameInput.IsKeyDown(KeyCode.Down)) movementUI.Y += 1;
+
+        _panel.Position += movementUI * speed;
 
     }
 
@@ -136,8 +148,7 @@ public sealed class Game : GameBase
             Renderer.Draw(in sprite.Sprite, in matrix);
         }
 
-        _uiRenderer.Begin(new Vector2(Renderer.Width, Renderer.Height));
-        _uiRenderer.DrawRectangle(_rectanglePosition, _rectangleSize, new Vector4(0.2f, 0.7f, 0.5f, 1.0f));
+        _ui.Render(_uiRenderer, new Vector2(Renderer.Width, Renderer.Height));
     }
 
     protected override void OnDestroy(World world)
